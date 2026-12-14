@@ -256,17 +256,17 @@
         items: [
           {
             en: "Conrad Maldives Rangali Island",
-            say: "Conrad Maldives Rangali Island",
+            say: "Conrad Maldives Run-gah-lee Island",
             ipa: "/ˈkɒn.ræd ˈmɔːl.diːvz rʌŋˈɡɑː.li ˈaɪ.lənd/",
             zh: "马尔代夫港丽岛（康莱德酒店全称）",
-            hint: "谐音：康瑞德 · 莫尔迪夫斯 · 朗嘎利 · 艾兰德（Island 的 s 不发音）"
+            hint: "谐音：康瑞德 · 莫尔迪夫斯 · 朗-嘎-利 · 艾兰德（g 发硬音，Island 的 s 不发音）"
           },
           {
             en: "Rangalifinolhu",
-            say: "Rangali Finolhu",
+            say: "Run-gah-lee Fee-no-loo",
             ipa: "/rʌŋˈɡɑː.li fiːˈnoʊ.luː/",
             zh: "港丽主岛（家庭/主餐厅/沙屋所在大岛）",
-            hint: "谐音：朗嘎利-菲诺鲁"
+            hint: "谐音：朗-嘎-利 · 菲诺鲁"
           },
           {
             en: "Ithaa Undersea Restaurant",
@@ -349,6 +349,7 @@
             ipa: "/ˈdʒet.i/ · /ˈfʊt.brɪdʒ/",
             zh: "码头 / 连接双岛的栈桥",
             phrase: "Where do we catch the ferry to Rangali Island?",
+            phraseSay: "Where do we catch the ferry to Run-gah-lee Island?",
             phraseZh: "去副岛的摆渡船在哪坐？"
           }
         ]
@@ -591,7 +592,7 @@
             <div class="zh">${it.zh}</div>
             ${it.hint ? `<div class="hint">${it.hint}</div>` : ""}
             ${it.phrase ? `
-              <div class="phrase-box" data-say="${it.phrase.replace(/"/g, '&quot;')}">
+              <div class="phrase-box" data-say="${(it.phraseSay || it.phrase).replace(/"/g, '&quot;')}">
                 <div>
                   <div style="font-weight:600;color:#102a43;">${it.phrase}</div>
                   <div style="color:#526a7f;font-size:12px;">${it.phraseZh}</div>
