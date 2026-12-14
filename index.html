@@ -1,0 +1,747 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>港丽岛四天行程规划 · Conrad Maldives Rangali Island</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
+  <style>
+    :root {
+      --bg: #f4f8fa;
+      --card: #ffffff;
+      --ink: #102a43;
+      --muted: #526a7f;
+      --line: #d9e6ee;
+      --ocean: #0c7c96;
+      --ocean-dark: #07576b;
+      --lagoon: #e6f6f9;
+      --coral: #e06d53;
+      --coral-bg: #fff1ed;
+      --gold: #c98a1f;
+      --gold-bg: #fff8e6;
+      --green: #1f8a5b;
+      --green-bg: #eaf8f1;
+      --shadow: 0 8px 24px rgba(16, 42, 67, 0.08);
+      --radius: 16px;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.6;
+    }
+    header {
+      background: linear-gradient(135deg, #064659 0%, #0c7c96 55%, #1aa6b7 100%);
+      color: #fff;
+      padding: 28px 20px 24px;
+    }
+    .wrap {
+      max-width: 1220px;
+      margin: 0 auto;
+    }
+    .hero-top {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-size: 26px;
+      letter-spacing: 0.3px;
+    }
+    .subtitle {
+      margin: 0;
+      opacity: 0.92;
+      font-size: 14px;
+    }
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+    .badge {
+      background: rgba(255, 255, 255, 0.16);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(6px);
+      padding: 5px 12px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 500;
+    }
+    .alert-strip {
+      margin-top: 16px;
+      background: rgba(255, 248, 230, 0.16);
+      border-left: 4px solid #ffd166;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    main {
+      padding: 20px;
+    }
+    .grid-top {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    @media (max-width: 960px) {
+      .grid-top { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .day-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .tab-btn {
+      border: 1px solid var(--line);
+      background: #fff;
+      color: var(--ink);
+      padding: 6px 13px;
+      border-radius: 999px;
+      font-size: 13px;
+      cursor: pointer;
+      transition: all 0.18s;
+      font-weight: 500;
+    }
+    .tab-btn:hover { border-color: var(--ocean); color: var(--ocean); }
+    .tab-btn.active {
+      background: var(--ocean);
+      border-color: var(--ocean);
+      color: #fff;
+    }
+    #map {
+      width: 100%;
+      height: 430px;
+      border-radius: 12px;
+      border: 1px solid var(--line);
+      z-index: 1;
+    }
+    .map-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-top: 10px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .legend-dot {
+      display: inline-block;
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+    .map-note {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 6px;
+    }
+
+    /* Timeline */
+    .timeline {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(290px, 1fr));
+      gap: 16px;
+      margin-bottom: 20px;
+    }
+    .day-card {
+      background: var(--card);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transition: border-color 0.2s, transform 0.2s;
+    }
+    .day-card.highlight {
+      border-color: var(--ocean);
+      box-shadow: 0 10px 28px rgba(12, 124, 150, 0.16);
+    }
+    .day-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--line);
+      padding-bottom: 8px;
+    }
+    .day-title {
+      font-weight: 700;
+      font-size: 16px;
+      color: var(--ocean-dark);
+    }
+    .day-tag {
+      font-size: 12px;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--lagoon);
+      color: var(--ocean-dark);
+      font-weight: 600;
+    }
+    .slot {
+      padding: 9px 11px;
+      border-radius: 10px;
+      background: #f9fcfd;
+      border: 1px solid #e6f0f5;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .slot:hover { border-color: var(--ocean); background: #f1fafc; }
+    .slot-time {
+      font-weight: 700;
+      font-size: 12.5px;
+      color: var(--ocean);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+    .pill {
+      font-size: 11px;
+      padding: 1px 7px;
+      border-radius: 999px;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+    .pill-locked { background: var(--green-bg); color: var(--green); }
+    .pill-todo { background: var(--gold-bg); color: var(--gold); }
+    .pill-paid { background: var(--coral-bg); color: var(--coral); }
+    .pill-free { background: var(--lagoon); color: var(--ocean-dark); }
+    .slot-desc { margin-top: 3px; color: var(--ink); }
+    .slot-tip {
+      margin-top: 4px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    /* Calculator */
+    .calc-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 12px;
+      font-size: 13px;
+      align-items: center;
+    }
+    .calc-controls input {
+      width: 72px;
+      padding: 4px 8px;
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      font-size: 13px;
+    }
+    .calc-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .calc-row {
+      display: grid;
+      grid-template-columns: 22px 1fr 84px 88px;
+      gap: 8px;
+      align-items: center;
+      padding: 8px 10px;
+      border: 1px solid #e8f0f5;
+      border-radius: 10px;
+      font-size: 13px;
+      background: #fbfdfe;
+    }
+    .calc-row input[type="number"] {
+      width: 100%;
+      padding: 4px 6px;
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      text-align: right;
+      font-size: 13px;
+    }
+    .calc-taxed {
+      text-align: right;
+      font-weight: 700;
+      color: var(--ocean-dark);
+      font-size: 13px;
+    }
+    .calc-sub {
+      font-size: 11.5px;
+      color: var(--muted);
+      display: block;
+    }
+    .calc-summary {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #064659, #0c7c96);
+      color: #fff;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .calc-big {
+      font-size: 22px;
+      font-weight: 800;
+    }
+
+    /* Bottom grid */
+    .grid-bottom {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+    }
+    @media (max-width: 860px) {
+      .grid-bottom { grid-template-columns: 1fr; }
+    }
+    .pitfall-item {
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--coral-bg);
+      border-left: 4px solid var(--coral);
+      margin-bottom: 10px;
+      font-size: 13.5px;
+    }
+    .pitfall-item strong { color: #9c3823; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #eef4f7;
+      font-size: 13.5px;
+      cursor: pointer;
+    }
+    .check-item:last-child { border-bottom: none; }
+    .check-item input { margin-top: 4px; width: 16px; height: 16px; accent-color: var(--ocean); }
+    .check-item.done span { text-decoration: line-through; color: var(--muted); }
+
+    footer {
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+      padding: 18px 20px 30px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="hero-top">
+        <div>
+          <h1>🏝️ 马尔代夫港丽岛四天行程规划</h1>
+          <p class="subtitle">Conrad Maldives Rangali Island · 南阿里环礁双岛度假方案（已对齐确认餐厅 + 多尼船海豚巡游）</p>
+        </div>
+      </div>
+      <div class="badges">
+        <span class="badge">📅 4 晚 5 天 · 双岛度假</span>
+        <span class="badge">👫 2 人 · HB 含早晚餐</span>
+        <span class="badge">🐬 付费出海：Day 3 多尼船海豚巡游</span>
+        <span class="badge">⏰ 岛上时间 = 马累 +1h（日落 ~19:00）</span>
+      </div>
+      <div class="alert-strip">
+        <strong>关键提醒：</strong>① Day 3 约的是 <strong>08:00 Ithaa 海底早餐</strong>（12h 内取消扣 50%，No-show 扣 100%），当晚 HB 第 3 顿晚餐仍空缺，上岛第一时间找管家补约 <strong>Mandhoo</strong> 或去 <strong>Atoll Market</strong>；② 岛上标价均另加 <strong>10% 服务费 + 17% T-GST（复利 ×1.287）</strong>。
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="grid-top">
+      <!-- Interactive Satellite Map -->
+      <div class="card">
+        <h2>🗺️ 双岛实景交互地图（卫星 / 路网可切换）</h2>
+        <div class="day-tabs" id="dayTabs">
+          <button class="tab-btn active" data-day="all">全部点位</button>
+          <button class="tab-btn" data-day="1">Day 1</button>
+          <button class="tab-btn" data-day="2">Day 2</button>
+          <button class="tab-btn" data-day="3">Day 3</button>
+          <button class="tab-btn" data-day="4">Day 4</button>
+        </div>
+        <div id="map"></div>
+        <div class="map-legend">
+          <span><i class="legend-dot" style="background:#1f8a5b"></i>已确认餐厅</span>
+          <span><i class="legend-dot" style="background:#c98a1f"></i>待补约 / Walk-in</span>
+          <span><i class="legend-dot" style="background:#e06d53"></i>多尼船海豚出海</span>
+          <span><i class="legend-dot" style="background:#0c7c96"></i>免费浮潜 / 栈桥夜看</span>
+        </div>
+        <div class="map-note">点击上方日期可高亮当日动线；点击任意日程卡片或地图标注可定位查看攻略与避坑。注：主岛（东侧）为 Rangalifinolhu，副岛（西侧成人静谧岛）为 Rangali，中间由 500m 栈桥相连。</div>
+      </div>
+
+      <!-- Tax-aware Budget Calculator -->
+      <div class="card">
+        <h2>💰 岛上额外消费含税测算器（2 人）</h2>
+        <div class="calc-controls">
+          <label>税费系数（10% + 17% 复利）：<strong>×1.287</strong></label>
+          <label>汇率 1 USD = <input type="number" id="fxRate" value="7.25" step="0.05" /> RMB</label>
+        </div>
+        <div class="calc-list" id="calcList"></div>
+        <div class="calc-summary">
+          <div>
+            <div style="font-size:12px;opacity:0.88;">已勾选项目含税预估（不含已付房费/HB/水飞）</div>
+            <div class="calc-big" id="totalUsd">$0</div>
+          </div>
+          <div style="text-align:right;">
+            <div style="font-size:12px;opacity:0.88;">折合人民币约</div>
+            <div class="calc-big" id="totalRmb">¥0</div>
+          </div>
+        </div>
+        <div class="map-note" style="margin-top:8px;">
+          ⚠️ 未知费用（如 Ithaa 早餐 HB 补差、酒水实耗）不按 $0 误导：上岛向管家确认后直接填入上方美元基价即可实时重算。
+        </div>
+      </div>
+    </section>
+
+    <!-- Day-by-Day Timeline -->
+    <section class="timeline" id="timeline"></section>
+
+    <!-- Pitfalls & Checklist -->
+    <section class="grid-bottom">
+      <div class="card">
+        <h2>⚠️ 小红书 / 官方条款核心避坑</h2>
+        <div class="pitfall-item">
+          <strong>1. Ithaa 08:00 海底早餐罚款极严：</strong>属 Special Events，<strong>12 小时内取消扣 50%，No-show 扣 100%</strong>。08:00 为岛上时间，建议 07:45 到主岛入口，上午光线最通透出片。
+        </div>
+        <div class="pitfall-item">
+          <strong>2. 海豚巡游成团与取消：</strong>多尼船（$130++/人）比快艇（$160++）稳且便宜；个别项目需<strong>满 4 人成行</strong>，<strong>24 小时内取消扣 50%–100%</strong>，上岛看天气预报再确认。
+        </div>
+        <div class="pitfall-item">
+          <strong>3. Ufaa 中餐厅选座防蚊：</strong>Tripadvisor 与小红书实测沙滩桌（on-beach）晚上易被蚊虫咬，当天提前跟管家/服务员备注尽量安排<strong>室内木地板区</strong>，并随身带驱蚊液。
+        </div>
+        <div class="pitfall-item">
+          <strong>4. 屋礁浮潜别花 $75++：</strong>2026 官方表显示 Guided House Reef Snorkelling 收费 $75++/人；自己去潜水中心免费借装备，从<strong>主岛东侧沙滩屋（217–239 号）外</strong>下水免费，珊瑚与鱼群远好于水屋区。
+        </div>
+        <div class="pitfall-item">
+          <strong>5. Vilu 早餐 & 三道式节奏：</strong>Vilu 早餐（07:00–10:30）环境绝美但服务偏慢，需<strong>主动要单点菜单</strong>（推荐马尔代夫当地早餐/日出鲜鱼）；Sunset Grill 等单点上菜间隔较长，太饿时去 Atoll Market 自助最爽。
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>✅ 出发前 & 上岛确认清单（可勾选保存）</h2>
+        <div id="checklist"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    数据依据：港丽岛已确认餐厅回执、2026-04-27 官方每周出海排期表、小红书 2026 实测与公开攻略 · 最终时段与收费以 Island Host 现场确认为准
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
+  <script>
+    // Pinpoint WGS84 coordinates verified directly from OpenStreetMap 0.6 API (Rangali Finolhu & Rangali)
+    const PLACES = {
+      sunsetGrill: {
+        name: "Sunset Grill（水上烧烤）",
+        lat: 3.615870, lng: 72.723778,
+        type: "locked", days: [1],
+        badge: "已确认 · Day 1 19:30",
+        desc: "主岛南端栈桥水上餐厅（紧邻 Ithaa）。烤虾、烤鱼、牛排与生鱼片口碑稳；建议 18:30 先看 19:00 日落再入座。HB 含三道式晚餐（不含酒水）。"
+      },
+      atollMarket: {
+        name: "The Atoll Market（主岛全自助）",
+        lat: 3.617200, lng: 72.723400,
+        type: "todo", days: [2, 3, 5],
+        badge: "早餐 07:00–10:30 / 晚餐备选",
+        desc: "主岛 8 个开放厨房全自助。适合早餐吃饱，或 Day 3 晚上不想等三道式上菜间隔时直接通吃。"
+      },
+      houseReef: {
+        name: "主岛东侧最佳屋礁浮潜点（217–239 号沙屋外）",
+        lat: 3.618300, lng: 72.724550,
+        type: "free", days: [2, 3],
+        badge: "免费 · 全岛最佳屋礁",
+        desc: "潜水中心免费借面镜/呼吸管/脚蹼，自己下水即可（省掉 $75++/人的指导浮潜）。珊瑚和鱼群远好于水屋区，退潮水清但注意浅珊瑚防刮伤。"
+      },
+      rangaliBar: {
+        name: "Rangali Bar / Rantheli Beach Club",
+        lat: 3.616450, lng: 72.723350,
+        type: "todo", days: [2, 4],
+        badge: "Walk-in 免预约 · 午间简餐",
+        desc: "主岛主泳池旁。HB 下午如果饿了，来这里点一份披萨或三明治（约 ¥300–400 够两人分），比升级 FB 划算得多。"
+      },
+      vilu: {
+        name: "Vilu Restaurant（副岛意餐 & 半自助早餐）",
+        lat: 3.616555, lng: 72.715946,
+        type: "locked", days: [2, 4],
+        badge: "已确认 · Day 2 19:00",
+        desc: "小红书 2026 口碑第一梯队！晚餐前菜小鱿鱼必点；早餐（07:00–10:30）推荐马尔代夫当地早餐与日出鲜鱼，记得主动向服务员要单点菜单。"
+      },
+      bridge: {
+        name: "双岛连接栈桥（500m Footbridge）",
+        lat: 3.615950, lng: 72.720600,
+        type: "free", days: [1, 2, 4],
+        badge: "免费 · 21:00 后看魔鬼鱼/护士鲨",
+        desc: "连接主岛与副岛（含水飞平台）。晚上 21:00 后栈桥灯光下常能免费看到夜游魔鬼鱼与护士鲨，吃完 Vilu 散步回来正好打卡！"
+      },
+      ithaa: {
+        name: "Ithaa Undersea Restaurant（海底餐厅）",
+        lat: 3.615585, lng: 72.723980,
+        type: "locked", days: [3],
+        badge: "已确认 · Day 3 08:00 海底早餐",
+        desc: "全球首家全玻璃海底餐厅（水下 5m，仅 14 座）。早上光线最清透出片！提前 10–15 分钟到；12h 内取消扣 50%，No-show 扣 100%。"
+      },
+      dolphinJetty: {
+        name: "出海码头 · 多尼船海豚巡游",
+        lat: 3.616200, lng: 72.724450,
+        type: "paid", days: [3],
+        badge: "计划预订 · Day 3 17:30–19:00",
+        desc: "Dolphin Cruise by Dhoni（$130++/人，两人含税约 $335）。不用下水、不挑水性，日落看成群海豚跃出水面，船上供软饮水果。提前 24h 可免费取消。"
+      },
+      mandhoo: {
+        name: "Mandhoo（主岛北侧 Spa Retreat 水上有机餐厅）",
+        lat: 3.621140, lng: 72.722244,
+        type: "todo", days: [3],
+        badge: "建议补约 · Day 3 19:30 晚餐",
+        desc: "位于主岛北端水上 Spa Retreat 栈桥，填补 Day 3 晚餐空档！有中文菜单、服务好、水上氛围拉满，约上它 4 晚正好集齐 Sunset Grill + Vilu + Mandhoo + Ufaa。"
+      },
+      ufaa: {
+        name: "Ufaa by Jereme Leung（主岛中餐厅）",
+        lat: 3.616650, lng: 72.722750,
+        type: "locked", days: [4],
+        badge: "已确认 · Day 4 19:00",
+        desc: "主岛沙滩畔，完美收尾的中国胃救星！有中文菜单、分量大，手工点心/卤牛肉/烤鸭/小青菜赞。避坑：尽量备注室内木地板位，避开沙滩桌蚊虫。"
+      }
+    };
+
+    const DAYS = [
+      {
+        day: 1,
+        title: "Day 1",
+        tag: "上岛适应 + 日落烧烤",
+        slots: [
+          { time: "上午 / 下午", pill: ["水飞上岛", "pill-todo"], place: "bridge", text: "从马累机场乘水飞上岛（约 30–60 分钟，可能经停）", tip: "办入住、加 Island Host 微信：一次性复核 4 笔餐厅、补约 Day 3 晚餐、预约 Day 3 17:30 多尼船海豚巡游。" },
+          { time: "18:30 – 19:00", pill: ["免费日落", "pill-free"], place: "sunsetGrill", text: "主岛西侧沙滩 / Sunset Grill 外先看 19:00 日落拍照", tip: "19:30 入座时太阳已落，提前半小时看落日不耽误。" },
+          { time: "19:30", pill: ["已确认", "pill-locked"], place: "sunsetGrill", text: "Sunset Grill 水上烧烤晚餐（2 人）", tip: "HB 含三道式（不含酒水）；烤虾/烤鱼/牛排口碑稳，No-show 收 $30/人。" }
+        ]
+      },
+      {
+        day: 2,
+        title: "Day 2",
+        tag: "屋礁浮潜 + 副岛意餐",
+        slots: [
+          { time: "07:30 – 09:30", pill: ["HB 含早", "pill-free"], place: "atollMarket", text: "The Atoll Market 全自助早餐（Walk-in）", tip: "07:00–10:30 供应，8 个开放厨房吃饱再下水。" },
+          { time: "09:30 – 11:30", pill: ["免费浮潜", "pill-free"], place: "houseReef", text: "主岛东侧 217–239 号沙屋外屋礁浮潜", tip: "潜水中心免费借装备，省 $75++/人；岸边有救生员，注意珊瑚防刮伤。" },
+          { time: "下午", pill: ["轻松休整", "pill-todo"], place: "rangaliBar", text: "免费皮划艇/桨板、泳池躺平或可选水上 SPA", tip: "饿了直接 Walk-in Rangali Bar 或 Rantheli Beach Club 分一份披萨/三明治。" },
+          { time: "19:00", pill: ["已确认", "pill-locked"], place: "vilu", text: "Vilu 副岛意餐晚餐（2 人）", tip: "小红书 2026 口碑第一梯队，前菜小鱿鱼必点。" },
+          { time: "21:00 后", pill: ["免费彩蛋", "pill-free"], place: "bridge", text: "散步走双岛栈桥，灯光下看夜游魔鬼鱼 & 护士鲨", tip: "吃完 Vilu 顺路走桥回主岛，零成本看大货！" }
+        ]
+      },
+      {
+        day: 3,
+        title: "Day 3",
+        tag: "海底早餐 + 海豚巡游",
+        slots: [
+          { time: "08:00", pill: ["已确认", "pill-locked"], place: "ithaa", text: "Ithaa 海底餐厅早餐（2 人）", tip: "务必 07:45 到主岛入口！上午光线最出片；12h 内取消扣 50%，No-show 扣 100%。" },
+          { time: "10:00 – 16:30", pill: ["自由安排", "pill-free"], place: "houseReef", text: "回房补觉 / 二次浮潜 / 沙滩拍照", tip: "今天早起又排了傍晚出海，中午别排太满。" },
+          { time: "17:30 – 19:00", pill: ["付费 $130++/人", "pill-paid"], place: "dolphinJetty", text: "多尼船海豚巡游 Dolphin Cruise by Dhoni", tip: "两人含税约 $335；不用下水，日落看海豚跃出水面。上岛看天气并确认满 4 人成行。" },
+          { time: "19:30", pill: ["待补约 · HB", "pill-todo"], place: "mandhoo", text: "补约 Mandhoo 水上餐厅（或 Atoll Market 自助）", tip: "HB 第 3 晚晚餐！选 Mandhoo 可集齐 4 家单点，想吃痛快不等上菜就去 Atoll Market。" }
+        ]
+      },
+      {
+        day: 4,
+        title: "Day 4",
+        tag: "慢节奏 + 中餐收尾",
+        slots: [
+          { time: "09:00 – 10:30", pill: ["HB 含早", "pill-free"], place: "vilu", text: "Vilu 副岛半自助早餐（Walk-in）", tip: "晚点吃正好顶到傍晚；点马尔代夫当地早餐/日出鲜鱼，记得主动要单点菜单。" },
+          { time: "白天", pill: ["免费体验", "pill-free"], place: "rangaliBar", text: "副岛静谧泳池躺平 / 免费瑜伽 / 补拍大片", tip: "下午饿了 Walk-in Rangali Bar；顺便留意傍晚管家通知的次日水飞时刻。" },
+          { time: "19:00", pill: ["已确认", "pill-locked"], place: "ufaa", text: "Ufaa 中餐厅晚餐（2 人）", tip: "中文菜单分量大，卤牛肉/点心/烤鸭/小青菜赞；提前备注尽量要室内木地板位防蚊。" }
+        ]
+      },
+      {
+        day: 5,
+        title: "Day 5",
+        tag: "离岛返程",
+        slots: [
+          { time: "07:00 – 10:30", pill: ["HB 含早", "pill-free"], place: "atollMarket", text: "早餐 + 核对账单退房", tip: "重点核对 HB 抵扣、税费（10% + 17%）及小费。" },
+          { time: "白天（待通知）", pill: ["水飞离岛", "pill-todo"], place: "dolphinJetty", text: "乘水飞返回马累机场，衔接国际返程航班", tip: "水飞单程 30–60 分钟，具体集合时间前一天傍晚管家会通知。" }
+        ]
+      }
+    ];
+
+    // Map init
+    const map = L.map("map", { zoomControl: true }).setView([3.6170, 72.7196], 16);
+    const esriSat = L.tileLayer("https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}", {
+      maxZoom: 19,
+      attribution: "Tiles © Esri"
+    }).addTo(map);
+    const osm = L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+      maxZoom: 19,
+      attribution: "© OpenStreetMap"
+    });
+    L.control.layers({ "卫星实景": esriSat, "标准地图": osm }).addTo(map);
+
+    const COLORS = { locked: "#1f8a5b", todo: "#c98a1f", paid: "#e06d53", free: "#0c7c96" };
+    const markers = {};
+    let routeLine = null;
+
+    function makeIcon(color) {
+      return L.divIcon({
+        className: "custom-pin",
+        html: `<div style="width:18px;height:18px;border-radius:50%;background:${color};border:3px solid #fff;box-shadow:0 2px 8px rgba(0,0,0,0.4);"></div>`,
+        iconSize: [18, 18],
+        iconAnchor: [9, 9]
+      });
+    }
+
+    Object.entries(PLACES).forEach(([key, p]) => {
+      const m = L.marker([p.lat, p.lng], { icon: makeIcon(COLORS[p.type]) }).addTo(map);
+      m.bindPopup(`<strong>${p.name}</strong><br/><span style="color:${COLORS[p.type]};font-weight:600;font-size:12px;">${p.badge}</span><div style="margin-top:4px;font-size:12.5px;line-height:1.5;">${p.desc}</div>`);
+      markers[key] = m;
+    });
+
+    function focusPlace(key) {
+      const p = PLACES[key];
+      if (!p) return;
+      map.flyTo([p.lat, p.lng], 17, { duration: 0.6 });
+      markers[key].openPopup();
+    }
+
+    function filterDay(day) {
+      document.querySelectorAll(".tab-btn").forEach(b => b.classList.toggle("active", b.dataset.day === String(day)));
+      document.querySelectorAll(".day-card").forEach(c => c.classList.toggle("highlight", day !== "all" && c.dataset.day === String(day)));
+      if (routeLine) { map.removeLayer(routeLine); routeLine = null; }
+
+      const coords = [];
+      Object.entries(PLACES).forEach(([key, p]) => {
+        const show = day === "all" || p.days.includes(Number(day));
+        markers[key].setOpacity(show ? 1 : 0.22);
+        if (show && day !== "all") coords.push([p.lat, p.lng]);
+      });
+
+      if (day !== "all" && coords.length > 1) {
+        routeLine = L.polyline(coords, { color: "#ffd166", weight: 3, dashArray: "6 6", opacity: 0.9 }).addTo(map);
+        map.fitBounds(L.latLngBounds(coords).pad(0.35));
+      } else if (day === "all") {
+        map.setView([3.6170, 72.7196], 16);
+      }
+    }
+
+    document.getElementById("dayTabs").addEventListener("click", (e) => {
+      if (e.target.matches(".tab-btn")) filterDay(e.target.dataset.day);
+    });
+
+    // Render Timeline
+    const timelineEl = document.getElementById("timeline");
+    DAYS.forEach(d => {
+      const card = document.createElement("div");
+      card.className = "day-card";
+      card.dataset.day = d.day;
+      card.innerHTML = `
+        <div class="day-head">
+          <div class="day-title">${d.title}</div>
+          <span class="day-tag">${d.tag}</span>
+        </div>
+        ${d.slots.map(s => `
+          <div class="slot" data-place="${s.place}">
+            <div class="slot-time">
+              <span>${s.time}</span>
+              <span class="pill ${s.pill[1]}">${s.pill[0]}</span>
+            </div>
+            <div class="slot-desc">${s.text}</div>
+            <div class="slot-tip">💡 ${s.tip}</div>
+          </div>
+        `).join("")}
+      `;
+      timelineEl.appendChild(card);
+    });
+    timelineEl.addEventListener("click", (e) => {
+      const slot = e.target.closest(".slot");
+      if (slot) focusPlace(slot.dataset.place);
+    });
+
+    // Calculator
+    const TAX_MULT = 1.1 * 1.17; // 1.287
+    const CALC_ITEMS = [
+      { id: "dolphin", name: "多尼船海豚巡游（2 人）", sub: "$130++ × 2（Day 3 17:30）", base: 260, taxed: true, checked: true },
+      { id: "ithaa", name: "Ithaa 08:00 早餐补差（2 人）", sub: "待向管家确认实价后填入基价", base: 0, taxed: true, checked: true },
+      { id: "lunch", name: "午间简餐（Rangali Bar，约 2 次）", sub: "两人分食三明治/披萨，按 ~$50/次估算", base: 100, taxed: true, checked: true },
+      { id: "drinks", name: "4 晚晚餐酒水/软饮", sub: "HB 不含酒水，按每晚两人 ~$30 估算", base: 120, taxed: true, checked: true },
+      { id: "tips", name: "管家与行李现金小费（免税）", sub: "不加税，按需自备 $1/$5 零钱", base: 40, taxed: false, checked: true },
+      { id: "manta", name: "【可选】魔鬼鱼浮潜（2 人）", sub: "$200++ × 2（临时想加再勾）", base: 400, taxed: true, checked: false }
+    ];
+
+    const calcListEl = document.getElementById("calcList");
+    function renderCalc() {
+      const fx = parseFloat(document.getElementById("fxRate").value) || 7.25;
+      let total = 0;
+      calcListEl.innerHTML = "";
+      CALC_ITEMS.forEach((item, idx) => {
+        const finalUsd = item.taxed ? item.base * TAX_MULT : item.base;
+        if (item.checked) total += finalUsd;
+        const row = document.createElement("div");
+        row.className = "calc-row";
+        row.innerHTML = `
+          <input type="checkbox" data-idx="${idx}" ${item.checked ? "checked" : ""} />
+          <div>
+            <strong>${item.name}</strong>
+            <span class="calc-sub">${item.sub}</span>
+          </div>
+          <input type="number" min="0" step="10" data-idx="${idx}" value="${item.base}" title="税前美元基价" />
+          <div class="calc-taxed">${item.base === 0 && item.id === "ithaa" ? "待确认" : "$" + finalUsd.toFixed(0)}</div>
+        `;
+        calcListEl.appendChild(row);
+      });
+      document.getElementById("totalUsd").textContent = "$" + total.toFixed(0);
+      document.getElementById("totalRmb").textContent = "¥" + Math.round(total * fx).toLocaleString("zh-CN");
+    }
+
+    calcListEl.addEventListener("change", (e) => {
+      const idx = Number(e.target.dataset.idx);
+      if (e.target.type === "checkbox") CALC_ITEMS[idx].checked = e.target.checked;
+      if (e.target.type === "number") CALC_ITEMS[idx].base = Math.max(0, parseFloat(e.target.value) || 0);
+      renderCalc();
+    });
+    document.getElementById("fxRate").addEventListener("input", renderCalc);
+    renderCalc();
+
+    // Checklist with localStorage persistence
+    const CHECKS = [
+      "把度假村确认的水飞集合时间同步给马累过渡酒店，确认次日送机",
+      "上岛找 Island Host 复核 4 笔已确认预订（Sunset Grill / Vilu / Ithaa 08:00 / Ufaa）",
+      "找管家补约 Day 3 19:30 晚餐：优先 Mandhoo，备选 Atoll Market",
+      "找管家预约 Day 3 17:30 多尼船海豚巡游，并确认满 4 人成行与天气",
+      "向管家确认 Day 3 08:00 Ithaa 早餐在 HB 下的具体补差/收费与入场位置",
+      "Day 4 早上提醒管家/服务员：晚上 Ufaa 尽量安排室内木地板桌（防蚊）",
+      "打包带齐：驱蚊液、高倍礁石友好防晒、长袖浮潜衣、GoPro/手机防水袋、少量 $1/$5 现金小费",
+      "Day 4 傍晚查收管家通知的次日离岛水飞时间，衔接返程航班"
+    ];
+    const STORAGE_KEY = "conrad_maldives_4d_checks";
+    const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "{}");
+    const checkEl = document.getElementById("checklist");
+    function renderChecks() {
+      checkEl.innerHTML = CHECKS.map((text, i) => `
+        <label class="check-item ${saved[i] ? "done" : ""}">
+          <input type="checkbox" data-i="${i}" ${saved[i] ? "checked" : ""} />
+          <span>${text}</span>
+        </label>
+      `).join("");
+    }
+    checkEl.addEventListener("change", (e) => {
+      const i = e.target.dataset.i;
+      saved[i] = e.target.checked;
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(saved));
+      renderChecks();
+    });
+    renderChecks();
+  </script>
+</body>
+</html>
